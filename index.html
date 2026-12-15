@@ -1,0 +1,529 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kestio — Pose ta question, une vraie personne répond</title>
+<meta name="description" content="Kestio : la plateforme où tu poses toutes tes questions gratuitement. Une seule personne répond, avec le texte, les images et les documents.">
+<style>
+:root{
+  --bg:#0a0c12;--panel:#11151f;--panel2:#171d29;--line:#232b3a;--txt:#e9edf6;--mut:#8b95ab;
+  --acc:#7c5cff;--acc2:#2fe0b0;--warn:#ffb020;--danger:#ff5d6c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  background:radial-gradient(1200px 620px at 75% -12%,rgba(124,92,255,.20),transparent 70%),
+             radial-gradient(900px 500px at 5% 0%,rgba(47,224,176,.10),transparent 70%),var(--bg);
+  color:var(--txt);line-height:1.55;-webkit-font-smoothing:antialiased;min-height:100vh;
+}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1000px;margin:0 auto;padding:0 18px}
+header{position:sticky;top:0;z-index:40;backdrop-filter:blur(14px);background:rgba(10,12,18,.72);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:14px;height:64px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;letter-spacing:-.02em;font-size:18px}
+.mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,var(--acc),#b06bff 55%,var(--acc2));display:grid;place-items:center;font-weight:900;color:#0a0c12}
+.nav .links{display:flex;gap:6px;margin-left:10px}
+.nav .links a{padding:8px 11px;border-radius:9px;font-size:14px;color:var(--mut)}
+.nav .links a:hover,.nav .links a.on{color:var(--txt);background:var(--panel)}
+.spacer{flex:1}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid transparent;border-radius:11px;
+  padding:11px 16px;font-size:14px;font-weight:650;cursor:pointer;background:linear-gradient(135deg,var(--acc),#9b6bff);
+  color:#fff;transition:.18s;font-family:inherit}
+.btn:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.btn.ghost{background:var(--panel);border-color:var(--line);color:var(--txt)}
+.btn.ghost:hover{background:var(--panel2)}
+.btn.sm{padding:8px 12px;font-size:13px;border-radius:9px}
+.btn.danger{background:transparent;border-color:#4a2530;color:#ff8b95}
+.btn:disabled{opacity:.55;cursor:not-allowed;transform:none}
+.avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;color:#0a0c12;flex:0 0 auto}
+.who{display:flex;align-items:center;gap:9px;padding:5px 6px 5px 5px;border-radius:999px;border:1px solid var(--line);background:var(--panel);font-size:13px}
+.who:hover{background:var(--panel2)}
+.badge{font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;background:rgba(47,224,176,.12);color:var(--acc2);border:1px solid rgba(47,224,176,.3)}
+.hero{padding:56px 0 26px}
+.hero h1{font-size:clamp(30px,5.4vw,52px);line-height:1.08;letter-spacing:-.035em;margin:0 0 14px;font-weight:850}
+.hero h1 span{background:linear-gradient(120deg,var(--acc),var(--acc2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);font-size:clamp(15px,2.2vw,18px);max-width:640px;margin:0 0 24px}
+.hero .acts{display:flex;gap:10px;flex-wrap:wrap}
+.stats{display:flex;gap:26px;margin-top:32px;flex-wrap:wrap}
+.stat b{display:block;font-size:22px;letter-spacing:-.02em}
+.stat span{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.08em}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:8px 0 22px}
+.search{flex:1;min-width:220px;position:relative}
+input,textarea,select{font-family:inherit;font-size:14px;color:var(--txt);background:var(--panel);border:1px solid var(--line);border-radius:11px;padding:11px 13px;width:100%;outline:none;transition:.15s}
+input:focus,textarea:focus,select:focus{border-color:#3d4a63;background:var(--panel2)}
+input::placeholder,textarea::placeholder{color:#6b7488}
+textarea{resize:vertical;min-height:110px;line-height:1.6}
+select{cursor:pointer;max-width:210px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding-bottom:60px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.nav .links{display:none}}
+.card{background:linear-gradient(180deg,rgba(255,255,255,.028),rgba(255,255,255,0)),var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;transition:.18s;display:flex;flex-direction:column;gap:10px}
+.card:hover{border-color:#35405a;transform:translateY(-2px)}
+.card h3{margin:0;font-size:16.5px;letter-spacing:-.015em;line-height:1.35}
+.card .ex{color:var(--mut);font-size:13.5px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);flex-wrap:wrap}
+.dot{width:3px;height:3px;border-radius:50%;background:#3c465c}
+.chip{font-size:11.5px;padding:3px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:#a9b3c7}
+.chip.wait{color:var(--warn);border-color:rgba(255,176,32,.28);background:rgba(255,176,32,.08)}
+.chip.ok{color:var(--acc2);border-color:rgba(47,224,176,.28);background:rgba(47,224,176,.08)}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin-bottom:16px}
+.box h2{margin:0 0 6px;font-size:22px;letter-spacing:-.02em}
+.muted{color:var(--mut);font-size:13.5px}
+.post h1{font-size:clamp(22px,4vw,32px);line-height:1.2;letter-spacing:-.025em;margin:2px 0 12px}
+.post .body{white-space:pre-wrap;font-size:15.5px;margin:14px 0 0}
+.files{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.file{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--panel2);max-width:100%}
+.file img,.file video{display:block;max-width:280px;max-height:240px;object-fit:cover}
+.file .fn{padding:8px 10px;font-size:12px;color:var(--mut);display:flex;gap:8px;align-items:center;max-width:280px}
+.reply{border-left:2px solid var(--acc);padding:2px 0 2px 16px;margin:22px 0}
+.reply.official{border-color:var(--acc2)}
+.reply .head{display:flex;align-items:center;gap:9px;font-size:13px;margin-bottom:8px}
+.reply .body{white-space:pre-wrap;font-size:15px}
+.reply.ai{background:rgba(124,92,255,.06);border-radius:0 12px 12px 0;padding:14px 16px}
+.empty{text-align:center;padding:56px 20px;color:var(--mut)}
+.empty b{display:block;color:var(--txt);font-size:17px;margin-bottom:6px}
+.form{display:flex;flex-direction:column;gap:14px}
+.field label{display:block;font-size:12.5px;color:var(--mut);margin-bottom:6px;font-weight:600;letter-spacing:.02em}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.composer{margin-top:26px;border-top:1px solid var(--line);padding-top:22px}
+.panel{background:var(--panel2);border:1px solid var(--line);border-radius:13px;padding:14px;margin-top:12px}
+.panel .row{margin-top:10px}
+.hidden{display:none!important}
+.center{max-width:460px;margin:60px auto 80px}
+.tabs{display:flex;gap:6px;background:var(--panel2);border:1px solid var(--line);padding:5px;border-radius:12px;margin-bottom:20px}
+.tabs button{flex:1;border:0;background:transparent;color:var(--mut);padding:9px;border-radius:8px;font-weight:650;font-size:14px;cursor:pointer;font-family:inherit}
+.tabs button.on{background:var(--panel);color:var(--txt);box-shadow:0 1px 0 rgba(255,255,255,.04)}
+.note{font-size:12.5px;color:var(--mut);background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+.note b{color:var(--txt)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#1c2434;border:1px solid #33405a;color:#fff;padding:12px 18px;border-radius:12px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;max-width:90vw}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.spin{width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+footer{border-top:1px solid var(--line);padding:26px 0 40px;color:#69738a;font-size:12.5px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between}
+.kbd{font-size:11px;background:var(--panel2);border:1px solid var(--line);padding:2px 6px;border-radius:6px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<div id="toast"></div>
+<script>
+/* ============================================================
+   KESTIO — CONFIG
+   Le compte officiel : mettez ici l'adresse e-mail qui répond.
+   (modifiable aussi depuis Réglages dans le site)
+   La clé API est optionnelle : elle sert aux outils IA du compte
+   officiel (brouillon de réponse + génération d'images).
+   ============================================================ */
+const CONFIG = {
+  name: "Kestio",
+  tagline: "Pose ta question. Une vraie personne répond.",
+  adminEmail: "Baya.ismael2013@gmail.com",
+  model: "gpt-4o-mini",
+  maxFileMB: 1.2,
+  maxFiles: 3
+};
+
+const K = {users:"kestio_users", session:"kestio_session", questions:"kestio_questions", key:"kestio_key", admin:"kestio_admin", seeded:"kestio_seeded"};
+const CATS = ["Général","Études","Tech","Argent","Santé","Relations","Business","Autre"];
+
+const rd=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return (v===null||v===undefined)?d:v}catch(e){return d}};
+const wr=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const uid=()=>Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]));
+const nl=s=>esc(s).replace(/\n/g,"<br>");
+const hashPw=p=>{let h=0;for(let i=0;i<p.length;i++){h=((h<<5)-h)+p.charCodeAt(i);h|=0}return "h"+Math.abs(h).toString(36)+p.length};
+const adminEmail=()=>String(rd(K.admin,CONFIG.adminEmail)||"").trim().toLowerCase();
+const apiKey=()=>String(rd(K.key,CONFIG.apiKey)||"").trim();
+
+let users=rd(K.users,[]);
+let session=rd(K.session,null);
+let questions=rd(K.questions,null);
+let ui={q:"",cat:"all",status:"all",sort:"recent"};
+
+function saveUsers(){wr(K.users,users)}
+function saveQs(){wr(K.questions,questions)}
+function me(){return users.find(u=>u.id===session)||null}
+function isAdmin(u){u=u||me();return !!u&&u.email.trim().toLowerCase()===adminEmail()}
+function canAnswer(u){u=u||me();return isAdmin(u)}
+function uname(){const u=me();return u?u.name:"Visiteur"}
+function hue(s){let h=0;for(let i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))%360;return h}
+function avatar(u,size){const n=(u&&u.name)||"?";const ini=n.trim().split(/\s+/).map(w=>w[0]).slice(0,2).join("").toUpperCase();const h=hue(n);
+  return `<span class="avatar" style="width:${size||30}px;height:${size||30}px;background:linear-gradient(135deg,hsl(${h} 80% 68%),hsl(${(h+50)%360} 85% 60%))">${esc(ini||"K")}</span>`}
+function ago(ts){const d=Math.floor((Date.now()-ts)/1000);if(d<60)return "à l'instant";if(d<3600)return "il y a "+Math.floor(d/60)+" min";if(d<86400)return "il y a "+Math.floor(d/3600)+" h";if(d<172800)return "hier";if(d<604800)return "il y a "+Math.floor(d/86400)+" j";
+  return new Date(ts).toLocaleDateString("fr-FR",{day:"numeric",month:"short",year:"numeric"})}
+function toast(msg){const t=document.getElementById("toast");t.textContent=msg;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),3200)}
+function go(h){location.hash=h}
+function sizeOK(bytes){return bytes<=CONFIG.maxFileMB*1024*1024}
+function readFiles(fileList){return new Promise(async resolve=>{
+  const out=[];const files=Array.from(fileList||[]).slice(0,CONFIG.maxFiles);
+  for(const f of files){
+    if(!sizeOK(f.size)){toast("« "+f.name+" » dépasse "+CONFIG.maxFileMB+" Mo, il est ignoré.");continue}
+    const data=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.onerror=()=>r(null);fr.readAsDataURL(f)});
+    if(data)out.push({name:f.name,type:f.type||"application/octet-stream",data});
+  }
+  resolve(out);
+})}
+
+/* ---------- données de démonstration ---------- */
+function seed(){
+  if(rd(K.seeded,false)||Array.isArray(questions))return;
+  const now=Date.now();
+  questions=[
+    {id:uid(),title:"Comment choisir un bon nom pour un projet en ligne ?",category:"Business",
+     body:"Je lance un petit projet de site et je bloque sur le nom. Quels critères regarder en premier ?",
+     authorId:"demo1",authorName:"Inès",createdAt:now-1000*60*95,status:"open",attachments:[],
+     replies:[{id:uid(),authorId:"admin",authorName:"Compte officiel",isAdmin:true,body:"Trois critères avant tout : la prononciation à voix haute, la disponibilité du nom de domaine en .fr ou .com, et l'absence de confusion avec une marque existante. Un nom court, sans tiret et sans chiffre se retient et se tape plus facilement. Le sens vient après : ce qui compte, c'est ce que tu construis autour.",attachments:[],createdAt:now-1000*60*60}]},
+    {id:uid(),title:"Quel est le meilleur moment pour réviser avant un contrôle ?",category:"Études",
+     body:"Je révise souvent la veille et j'oublie tout. Il y a une méthode plus efficace ?",
+     authorId:"demo2",authorName:"Nassim",createdAt:now-1000*60*400,status:"open",attachments:[],replies:[]},
+    {id:uid(),title:"Mon téléphone ne charge plus, que vérifier avant de payer un réparateur ?",category:"Tech",
+     body:"Il ne charge que si je tiens le câble dans une position précise. La batterie ou le connecteur ?",
+     authorId:"demo3",authorName:"Léa",createdAt:now-1000*60*60*30,status:"open",attachments:[],replies:[]}
+  ];
+  wr(K.questions,questions);wr(K.seeded,true);
+}
+seed();
+
+/* ---------- rendu ---------- */
+const app=document.getElementById("root");
+function header(){
+  const u=me();
+  const admin=isAdmin(u);
+  const h=(location.hash||"#/").split("?")[0];
+  return `<header><div class="wrap nav">
+    <a href="#/" class="logo"><span class="mark">K</span>${esc(CONFIG.name)}</a>
+    <nav class="links">
+      <a href="#/" class="${h==="#/"?"on":""}">Questions</a>
+      <a href="#/ask" class="${h==="#/ask"?"on":""}">Poser une question</a>
+    </nav>
+    <div class="spacer"></div>
+    ${u?`<a class="who" href="#/account">${avatar(u,28)}<span>${esc(u.name.split(" ")[0])}</span>${admin?'<span class="badge">Officiel</span>':''}</a>`
+        :`<a class="btn sm" href="#/login">Se connecter</a>`}
+  </div></header>`;
+}
+function footer(){return `<footer class="wrap"><span>${esc(CONFIG.name)} — les questions sont gratuites, les réponses viennent d'une personne.</span><span>Fait pour être simple.</span></footer>`}
+
+function viewFeed(){
+  let list=(questions||[]).slice();
+  if(ui.q){const s=ui.q.toLowerCase();list=list.filter(q=>(q.title+" "+q.body+" "+q.category).toLowerCase().includes(s))}
+  if(ui.cat!=="all")list=list.filter(q=>q.category===ui.cat);
+  if(ui.status==="waiting")list=list.filter(q=>!q.replies.length);
+  if(ui.status==="answered")list=list.filter(q=>q.replies.length>0);
+  list.sort((a,b)=>ui.sort==="answers"?b.replies.length-a.replies.length:b.createdAt-a.createdAt);
+
+  const answered=(questions||[]).filter(q=>q.replies.length).length;
+  return header()+`<main class="wrap">
+    <section class="hero">
+      <h1>Toutes tes questions.<br><span>Une vraie personne répond.</span></h1>
+      <p>${esc(CONFIG.tagline)} Inscription gratuite, questions illimitées, photos, vidéos et documents acceptés. Aucune réponse automatique : ici, c'est un humain qui prend le temps de te répondre.</p>
+      <div class="acts">
+        <a class="btn" href="#/ask">Poser ma question</a>
+        <a class="btn ghost" href="#/login">Créer un compte gratuit</a>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>${(questions||[]).length}</b><span>Questions</span></div>
+        <div class="stat"><b>${answered}</b><span>Réponses</span></div>
+        <div class="stat"><b>${users.length}</b><span>Membres</span></div>
+        <div class="stat"><b>0 €</b><span>À payer</span></div>
+      </div>
+    </section>
+    <div class="bar">
+      <div class="search"><input id="q" placeholder="Rechercher une question…" value="${esc(ui.q)}"></div>
+      <select id="cat"><option value="all">Toutes les catégories</option>${CATS.map(c=>`<option value="${c}" ${ui.cat===c?"selected":""}>${c}</option>`).join("")}</select>
+      <select id="status"><option value="all">Toutes</option><option value="waiting" ${ui.status==="waiting"?"selected":""}>Sans réponse</option><option value="answered" ${ui.status==="answered"?"selected":""}>Répondues</option></select>
+    </div>
+    ${list.length?`<div class="grid">${list.map(card).join("")}</div>`:`<div class="empty"><b>Rien ici pour l'instant</b>Change les filtres ou pose la première question.</div>`}
+  </main>`+footer();
+}
+function card(q){
+  const last=q.replies[q.replies.length-1];
+  return `<a class="card" href="#/q/${q.id}">
+    <div class="meta"><span class="chip">${esc(q.category)}</span>
+      ${q.replies.length?`<span class="chip ok">Répondu</span>`:`<span class="chip wait">En attente</span>`}
+      <span class="dot"></span><span>${ago(q.createdAt)}</span></div>
+    <h3>${esc(q.title)}</h3>
+    <div class="ex">${esc(q.body).slice(0,160)}</div>
+    <div class="meta" style="margin-top:auto">
+      ${avatar({name:q.authorName},22)}<span>${esc(q.authorName)}</span><span class="dot"></span>
+      <span>${q.replies.length} réponse${q.replies.length>1?"s":""}</span>
+      ${q.attachments&&q.attachments.length?`<span class="dot"></span><span>${q.attachments.length} fichier${q.attachments.length>1?"s":""}</span>`:""}
+    </div>
+  </a>`;
+}
+function filesHTML(files){
+  if(!files||!files.length)return "";
+  return `<div class="files">${files.map(f=>{
+    if((f.type||"").startsWith("image/"))return `<a class="file" href="${f.data}" target="_blank" rel="noopener"><img src="${f.data}" alt="${esc(f.name)}"><div class="fn">${esc(f.name)}</div></a>`;
+    if((f.type||"").startsWith("video/"))return `<div class="file"><video src="${f.data}" controls preload="metadata"></video><div class="fn">${esc(f.name)}</div></div>`;
+    return `<a class="file" href="${f.data}" download="${esc(f.name)}"><div class="fn">📎 ${esc(f.name)}</div></a>`;
+  }).join("")}</div>`;
+}
+function viewQuestion(id){
+  const q=questions.find(x=>x.id===id);
+  if(!q)return header()+`<main class="wrap"><div class="empty"><b>Question introuvable</b><a class="btn ghost sm" href="#/">Retour</a></div></main>`+footer();
+  const u=me(),admin=canAnswer(u);
+  return header()+`<main class="wrap" style="padding-top:26px;padding-bottom:60px">
+    <a href="#/" class="muted">← Toutes les questions</a>
+    <article class="box post" style="margin-top:14px">
+      <div class="meta"><span class="chip">${esc(q.category)}</span>
+        ${q.replies.length?`<span class="chip ok">Répondu</span>`:`<span class="chip wait">En attente de réponse</span>`}
+        <span class="dot"></span><span>${ago(q.createdAt)}</span></div>
+      <h1>${esc(q.title)}</h1>
+      <div class="meta">${avatar({name:q.authorName},22)}<span>${esc(q.authorName)}</span></div>
+      <div class="body">${esc(q.body)}</div>
+      ${filesHTML(q.attachments)}
+    </article>
+
+    <div class="box">
+      <h2 style="font-size:17px">${q.replies.length} réponse${q.replies.length>1?"s":""}</h2>
+      ${q.replies.length?q.replies.map(r=>`
+        <div class="reply ${r.isAdmin?"official":"ai"}">
+          <div class="head">${avatar({name:r.authorName},26)}<b>${esc(r.authorName)}</b>
+            ${r.isAdmin?'<span class="badge">Compte officiel</span>':""}
+            <span class="dot"></span><span class="muted">${ago(r.createdAt)}</span></div>
+          <div class="body">${esc(r.body)}</div>
+          ${filesHTML(r.attachments)}
+        </div>`).join("")
+        :`<p class="muted" style="margin:6px 0 0">Personne n'a encore répondu. Ici, ce n'est pas une IA qui parle : la réponse arrive dès que le compte officiel la rédige.</p>`}
+    </div>
+
+    ${admin?composer(q):`<div class="note">Seul le compte officiel peut répondre aux questions. ${u?"Ta question est bien enregistrée, tu recevras la réponse ici.":`<a href="#/login" style="color:var(--acc2)">Connecte-toi</a> pour suivre tes questions.`}</div>`}
+  </main>`+footer();
+}
+function composer(q){
+  return `<form class="composer" id="rf">
+    <div class="field"><label>Réponse du compte officiel</label>
+      <textarea id="rt" placeholder="Écris la réponse… tu peux joindre une image, une capture ou un document."></textarea></div>
+    <div id="pending" class="files"></div>
+    <div class="row" style="margin-top:12px">
+      <label class="btn ghost sm" style="cursor:pointer">Joindre<input type="file" id="ri" multiple accept="image/*,video/*,.pdf,.doc,.docx,.txt,.csv" hidden></label>
+      <button type="button" class="btn ghost sm" id="draft">Brouillon IA</button>
+      <button type="button" class="btn ghost sm" id="img">Générer une image</button>
+      <div class="spacer"></div>
+      <button class="btn sm">Publier la réponse</button>
+    </div>
+    <div class="panel hidden" id="ip">
+      <label class="muted" style="font-size:12.5px">Décris l'image à créer</label>
+      <div class="row"><input id="iprompt" placeholder="ex : une affiche simple, fond bleu, texte « Bonjour »"><button type="button" class="btn sm" id="igo">Créer</button></div>
+      <p class="muted" style="font-size:12px;margin:10px 0 0">Nécessite une clé API dans <a href="#/account" style="color:var(--acc2)">Réglages</a>.</p>
+    </div>
+  </form>`;
+}
+function viewAsk(){
+  const u=me();
+  if(!u)return header()+`<main class="wrap center"><div class="box">
+    <h2>Connecte-toi pour poser ta question</h2>
+    <p class="muted">C'est gratuit et ça prend dix secondes : ton compte sert juste à suivre tes questions et recevoir les réponses.</p>
+    <div class="row"><a class="btn" href="#/login">Créer un compte</a><a class="btn ghost" href="#/login">J'ai déjà un compte</a></div>
+  </div></main>`+footer();
+  return header()+`<main class="wrap center" style="max-width:680px">
+    <div class="box">
+      <h2>Pose ta question</h2>
+      <p class="muted" style="margin-top:0">Une seule question à la fois, le plus précis possible. Photos, vidéos et documents bienvenus.</p>
+      <form class="form" id="qf">
+        <div class="field"><label>Titre</label><input id="t" maxlength="120" placeholder="En une phrase claire" required></div>
+        <div class="field"><label>Catégorie</label><select id="c">${CATS.map(c=>`<option>${c}</option>`).join("")}</select></div>
+        <div class="field"><label>Ta question</label><textarea id="b" placeholder="Explique la situation, ce que tu as déjà essayé…" required></textarea></div>
+        <div class="field"><label>Pièces jointes (${CONFIG.maxFiles} max, ${CONFIG.maxFileMB} Mo par fichier)</label>
+          <label class="btn ghost sm" style="cursor:pointer;align-self:flex-start">Ajouter des fichiers<input type="file" id="fi" multiple accept="image/*,video/*,.pdf,.doc,.docx,.txt,.csv" hidden></label>
+          <div id="pv" class="files"></div></div>
+        <button class="btn" style="align-self:flex-start">Envoyer ma question</button>
+      </form>
+    </div>
+  </main>`+footer();
+}
+function viewAuth(){
+  return header()+`<main class="wrap center">
+    <div class="box">
+      <h2 style="margin-bottom:4px">Bienvenue sur ${esc(CONFIG.name)}</h2>
+      <p class="muted" style="margin-top:0">Gratuit, sans limite de questions.</p>
+      <div class="tabs"><button class="on" data-tab="in">Connexion</button><button data-tab="up">Inscription</button></div>
+      <form class="form" id="af">
+        <div class="field hidden" id="fname"><label>Prénom ou pseudo</label><input id="an" placeholder="Ton prénom"></div>
+        <div class="field"><label>Adresse e-mail</label><input id="ae" type="email" placeholder="toi@exemple.com" required></div>
+        <div class="field"><label>Mot de passe</label><input id="ap" type="password" placeholder="••••••••" required minlength="4"></div>
+        <button class="btn" id="asub">Se connecter</button>
+      </form>
+      <p class="note" style="margin-top:16px">Compte officiel ? Utilise l'adresse e-mail définie dans les réglages : elle seule peut répondre.</p>
+    </div>
+  </main>`+footer();
+}
+function viewAccount(){
+  const u=me();
+  if(!u)return header()+`<main class="wrap center"><div class="box"><h2>Ton compte</h2><p class="muted">Connecte-toi pour voir tes questions.</p><a class="btn" href="#/login">Se connecter</a></div></main>`+footer();
+  const mine=questions.filter(q=>q.authorId===u.id);
+  const admin=isAdmin(u);
+  return header()+`<main class="wrap" style="padding-top:26px;padding-bottom:60px">
+    <div class="box">
+      <div class="row">${avatar(u,52)}<div><h2 style="margin:0">${esc(u.name)}</h2><div class="muted">${esc(u.email)} ${admin?'<span class="badge" style="margin-left:6px">Compte officiel</span>':""}</div></div>
+        <div class="spacer"></div><button class="btn ghost sm" id="lo">Se déconnecter</button></div>
+    </div>
+    <div class="box">
+      <h2 style="font-size:18px">Mes questions (${mine.length})</h2>
+      ${mine.length?mine.map(q=>`<div class="row" style="justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)">
+        <a href="#/q/${q.id}">${esc(q.title)}</a>
+        <span class="chip ${q.replies.length?"ok":"wait"}">${q.replies.length?"Répondu":"En attente"}</span></div>`).join(""):`<p class="muted">Tu n'as pas encore posé de question.</p>`}
+    </div>
+    ${admin?adminSettings():""}
+  </main>`+footer();
+}
+function adminSettings(){
+  return `<div class="box" id="adm">
+    <h2 style="font-size:18px">Réglages du compte officiel</h2>
+    <p class="muted" style="margin-top:0">Cette adresse est la seule autorisée à répondre, à joindre des fichiers et à utiliser les outils IA.</p>
+    <div class="form">
+      <div class="field"><label>E-mail du compte officiel</label><input id="adm_mail" value="${esc(adminEmail())}" placeholder="ton-adresse@exemple.com"></div>
+      <div class="field"><label>Clé API (OpenAI) — optionnelle, pour le brouillon et les images</label><input id="adm_key" type="password" value="${esc(apiKey())}" placeholder="sk-…"></div>
+      <div class="row"><button class="btn sm" id="adm_save">Enregistrer</button><button class="btn ghost sm" id="adm_reset">Réinitialiser le site</button></div>
+      <p class="muted" style="font-size:12px;margin:0">La clé reste dans ce navigateur uniquement. Pour un site public avec de vrais comptes partagés, il faut un serveur (Supabase) : c'est l'étape suivante.</p>
+    </div>
+  </div>`;
+}
+
+/* ---------- routeur ---------- */
+function render(){
+  const h=(location.hash||"#/").replace(/^#/,"");
+  const parts=h.split("/").filter(Boolean);
+  if(parts[0]==="q"&&parts[1])app.innerHTML=viewQuestion(parts[1]);
+  else if(parts[0]==="ask")app.innerHTML=viewAsk();
+  else if(parts[0]==="login")app.innerHTML=viewAuth();
+  else if(parts[0]==="account")app.innerHTML=viewAccount();
+  else app.innerHTML=viewFeed();
+  window.scrollTo({top:0,behavior:"instant"});
+  bind(parts);
+}
+
+/* ---------- interactions ---------- */
+function bind(parts){
+  const $=s=>document.querySelector(s);
+  const $$=s=>Array.from(document.querySelectorAll(s));
+
+  if(parts[0]===undefined){
+    const qi=$("#q");
+    if(qi){qi.addEventListener("input",e=>{ui.q=e.target.value;const list=renderListOnly();});}
+    const cat=$("#cat");if(cat)cat.addEventListener("change",e=>{ui.cat=e.target.value;render()});
+    const st=$("#status");if(st)st.addEventListener("change",e=>{ui.status=e.target.value;render()});
+  }
+  if(parts[0]==="login")bindAuth();
+  if(parts[0]==="ask")bindAsk();
+  if(parts[0]==="account")bindAccount();
+  if(parts[0]==="q")bindQuestion(parts[1]);
+}
+function renderListOnly(){/* simple: re-render keeps focus? avoid for now */}
+
+function bindAuth(){
+  const $=s=>document.querySelector(s);
+  let mode="in";
+  document.querySelectorAll(".tabs button").forEach(b=>b.addEventListener("click",()=>{
+    mode=b.dataset.tab;
+    document.querySelectorAll(".tabs button").forEach(x=>x.classList.toggle("on",x===b));
+    $("#fname").classList.toggle("hidden",mode!=="up");
+    $("#asub").textContent=mode==="up"?"Créer mon compte":"Se connecter";
+  }));
+  $("#af").addEventListener("submit",e=>{
+    e.preventDefault();
+    const email=$("#ae").value.trim().toLowerCase(),pw=$("#ap").value,name=($("#an").value||"").trim()||email.split("@")[0];
+    if(!email||!pw)return;
+    if(mode==="up"){
+      if(users.some(u=>u.email===email))return toast("Cette adresse a déjà un compte, connecte-toi.");
+      const u={id:uid(),name,email,pw:hashPw(pw),createdAt:Date.now()};
+      users.push(u);saveUsers();wr(K.session,u.id);
+      toast(isAdmin(u)?"Compte officiel activé.":"Bienvenue "+u.name+" !");
+      go("#/");
+    }else{
+      const u=users.find(x=>x.email===email);
+      if(!u||u.pw!==hashPw(pw))return toast("E-mail ou mot de passe incorrect.");
+      wr(K.session,u.id);toast("Content de te revoir, "+u.name+".");go("#/");
+    }
+  });
+}
+function bindAccount(){
+  const $=s=>document.querySelector(s);
+  const lo=$("#lo");if(lo)lo.addEventListener("click",()=>{wr(K.session,null);toast("Déconnecté.");go("#/")});
+  const sv=$("#adm_save");
+  if(sv)sv.addEventListener("click",()=>{
+    wr(K.admin,$("#adm_mail").value.trim());wr(K.key,$("#adm_key").value.trim());
+    toast("Réglages enregistrés.");render();
+  });
+  const rs=$("#adm_reset");
+  if(rs)rs.addEventListener("click",()=>{
+    if(!confirm("Effacer tous les comptes et toutes les questions de ce navigateur ?"))return;
+    [K.users,K.session,K.questions,K.seeded].forEach(k=>localStorage.removeItem(k));
+    users=[];session=null;questions=[];wr(K.session,null);toast("Site réinitialisé.");go("#/");render();
+  });
+}
+function bindAsk(){
+  const $=s=>document.querySelector(s);
+  let files=[];
+  $("#fi").addEventListener("change",async e=>{
+    files=await readFiles(e.target.files);
+    $("#pv").innerHTML=filesHTML(files);
+  });
+  $("#qf").addEventListener("submit",e=>{
+    e.preventDefault();
+    const u=me();if(!u)return;
+    const title=$("#t").value.trim(),body=$("#b").value.trim();
+    if(!title||!body)return toast("Il manque le titre ou le texte.");
+    const q={id:uid(),title,body,category:$("#c").value,authorId:u.id,authorName:u.name,createdAt:Date.now(),status:"open",attachments:files,replies:[]};
+    questions.push(q);saveQs();toast("Question envoyée.");go("#/q/"+q.id);
+  });
+}
+function bindQuestion(id){
+  const $=s=>document.querySelector(s);
+  const q=questions.find(x=>x.id===id);if(!q)return;
+  const form=$("#rf");if(!form)return;
+  let pending=[];
+  const draw=()=>{ $("#pending").innerHTML=filesHTML(pending); };
+  $("#ri").addEventListener("change",async e=>{
+    const add=await readFiles(e.target.files);
+    pending=pending.concat(add).slice(0,CONFIG.maxFiles);draw();
+  });
+  $("#img").addEventListener("click",()=>$("#ip").classList.toggle("hidden"));
+  $("#draft").addEventListener("click",async()=>{
+    const key=apiKey();
+    if(!key)return toast("Ajoute une clé API dans Réglages pour le brouillon IA.");
+    const btn=$("#draft");btn.disabled=true;btn.innerHTML='<span class="spin"></span> Rédaction…';
+    try{
+      const r=await fetch("https://api.openai.com/v1/chat/completions",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+        body:JSON.stringify({model:CONFIG.model,messages:[
+          {role:"system",content:"Tu rédiges les réponses du compte officiel de "+CONFIG.name+". Ton style : direct, utile, 3 à 6 phrases, en français, sans jargon. Tu ne dis jamais que tu es une IA."},
+          {role:"user",content:"Question : "+q.title+"\n\n"+q.body+"\n\nRédige une réponse."}]})});
+      const d=await r.json();
+      if(d.error)throw new Error(d.error.message||"Erreur API");
+      $("#rt").value=d.choices[0].message.content.trim();
+      toast("Brouillon prêt, relis avant de publier.");
+    }catch(err){toast("Échec : "+err.message)}
+    btn.disabled=false;btn.textContent="Brouillon IA";
+  });
+  $("#igo").addEventListener("click",async()=>{
+    const key=apiKey();const p=$("#iprompt").value.trim();
+    if(!key)return toast("Ajoute une clé API dans Réglages.");
+    if(!p)return toast("Décris l'image.");
+    const b=$("#igo");b.disabled=true;b.innerHTML='<span class="spin"></span>';
+    try{
+      const r=await fetch("https://api.openai.com/v1/images/generations",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+key},
+        body:JSON.stringify({model:"gpt-image-1",prompt:p,size:"1024x1024",n:1})});
+      const d=await r.json();
+      if(d.error)throw new Error(d.error.message||"Erreur API");
+      const b64=(d.data&&d.data[0]&&d.data[0].b64_json);
+      if(!b64)throw new Error("Aucune image renvoyée");
+      pending.push({name:"image-generee-"+Date.now()+".png",type:"image/png",data:"data:image/png;base64,"+b64});draw();
+      toast("Image créée et jointe.");
+    }catch(err){toast("Échec : "+err.message)}
+    b.disabled=false;b.textContent="Créer";
+  });
+  form.addEventListener("submit",e=>{
+    e.preventDefault();
+    const body=$("#rt").value.trim();
+    if(!body&&!pending.length)return toast("Écris une réponse ou joins un fichier.");
+    const u=me();
+    q.replies.push({id:uid(),authorId:u.id,authorName:u.name,isAdmin:true,body:body||"(image)",attachments:pending.slice(),createdAt:Date.now()});
+    q.status="answered";saveQs();toast("Réponse publiée.");render();
+  });
+}
+window.addEventListener("hashchange",render);
+render();
+</script>
+</body>
+</html>
